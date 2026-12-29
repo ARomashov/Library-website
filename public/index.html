@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#192d4a">
+    <title>Библиотека — кабинет библиотекаря</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/app.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="#readers">
+                <span class="brand-mark" aria-hidden="true">▥</span>
+                <span><strong>Библиотека</strong><small>Кабинет библиотекаря</small></span>
+            </a>
+            <nav class="navigation" aria-label="Основная навигация">
+                <a href="#readers" class="nav-link active" data-view="readers" aria-current="page"><span class="nav-icon" aria-hidden="true">♙</span>Читатели</a>
+                <a href="#books" class="nav-link" data-view="books"><span class="nav-icon" aria-hidden="true">▤</span>Каталог книг</a>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="limit-label">Лимит выдачи</span>
+                <strong id="sidebarLimit">5 книг на читателя</strong>
+                <small>Без повторной выдачи одной книги</small>
+            </div>
+        </aside>
+        <main class="main-content container-fluid">
+            <div class="topbar">
+                <span class="breadcrumb-label">Управление библиотекой <span aria-hidden="true">/</span> <strong id="breadcrumb">Читатели</strong></span>
+                <span class="connection-status" id="connection"><i></i> Подключение…</span>
+            </div>
+
+            <div id="globalError" class="alert alert-danger error-panel" role="alert" hidden>
+                <div><strong>Не удалось загрузить данные</strong><p id="globalErrorText"></p></div>
+                <button class="btn btn-outline-secondary" type="button" id="retry">Повторить</button>
+            </div>
+            <div class="page">
+                <section id="readersView">
+                    <header class="page-heading">
+                        <div>
+                            <h1>Читатели</h1>
+                            <p>Управляйте читателями и книгами, выданными на дом.</p>
+                        </div>
+                        <button class="btn btn-primary" type="button" data-action="reader-create"><span aria-hidden="true">＋</span> Добавить читателя</button>
+                    </header>
+                    <div class="stats-grid" aria-label="Сводка библиотеки">
+                        <div class="stat-card card"><div class="stat-symbol primary" aria-hidden="true">♙</div><div><div class="stat-caption">Читатели</div><div class="stat-value" id="readerCount">—</div></div></div>
+                        <div class="stat-card card"><div class="stat-symbol violet" aria-hidden="true">▤</div><div><div class="stat-caption">Выдано на руки</div><div class="stat-value" id="loanCount">—</div></div></div>
+                        <div class="stat-card card"><div class="stat-symbol teal" aria-hidden="true">▥</div><div><div class="stat-caption">Доступно экземпляров</div><div class="stat-value" id="availableCount">—</div></div></div>
+                    </div>
+                    <div class="reader-layout">
+                        <section class="card panel reader-list-panel" aria-label="Список читателей">
+                            <div class="panel-header">
+                                <div class="panel-title-row"><h2>Все читатели</h2><span class="count-label" id="readerListCount">0</span></div>
+                                <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="readerSearch" class="form-control" type="search" placeholder="Поиск по ФИО или ID" aria-label="Поиск читателей"></label>
+                            </div>
+                            <div id="readerList" class="reader-list" aria-live="polite"><div class="empty-state">Загрузка читателей…</div></div>
+                        </section>
+                        <section id="readerDetail" class="card panel details-panel" aria-label="Карточка читателя" aria-live="polite">
+                            <div class="empty-state">Выберите читателя в списке.</div>
+                        </section>
+                    </div>
+                </section>
+                <section id="booksView" hidden>
+                    <header class="page-heading">
+                        <div><h1>Каталог книг</h1><p>Общий фонд библиотеки и наличие экземпляров.</p></div>
+                        <button class="btn btn-primary" type="button" data-action="book-create"><span aria-hidden="true">＋</span> Добавить книгу</button>
+                    </header>
+                    <div class="stats-grid">
+                        <div class="stat-card card"><div class="stat-symbol primary" aria-hidden="true">▥</div><div><div class="stat-caption">Наименования</div><div class="stat-value" id="bookCount">—</div></div></div>
+                        <div class="stat-card card"><div class="stat-symbol violet" aria-hidden="true">▤</div><div><div class="stat-caption">Всего экземпляров</div><div class="stat-value" id="totalCount">—</div></div></div>
+                        <div class="stat-card card"><div class="stat-symbol teal" aria-hidden="true">✓</div><div><div class="stat-caption">Доступно для выдачи</div><div class="stat-value" id="catalogAvailable">—</div></div></div>
+                    </div>
+                    <section class="card panel catalog-panel">
+                        <div class="panel-header catalog-toolbar">
+                            <div class="panel-title-row"><h2>Книжный фонд</h2><span class="count-label" id="catalogCount">0</span></div>
+                            <div class="catalog-filters">
+                                <label class="search-wrap"><span aria-hidden="true">⌕</span><input class="form-control" id="bookSearch" type="search" placeholder="Название или автор" aria-label="Поиск книг"></label>
+                                <select id="bookFilter" class="form-select" aria-label="Фильтр наличия"><option value="all">Все книги</option><option value="available">В наличии</option><option value="out">Нет в наличии</option></select>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle catalog-table">
+                                <thead><tr><th>Название / автор</th><th>Всего</th><th>Выдано</th><th>Доступно</th><th>Действия</th></tr></thead>
+                                <tbody id="catalogBody"><tr><td colspan="5" class="empty-state">Загрузка каталога…</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+            </div>
+            <footer class="main-footer">Библиотека · Учёт выдачи книг на дом</footer>
+        </main>
+    </div>
+
+    <dialog id="actionDialog" class="action-dialog" aria-labelledby="dialogTitle">
+        <form id="actionForm">
+            <div class="dialog-header">
+                <h2 id="dialogTitle">Действие</h2>
+                <button type="button" class="close-button" data-action="dialog-close" aria-label="Закрыть">×</button>
+            </div>
+            <div class="dialog-body">
+                <p id="dialogDescription" class="dialog-description" hidden></p>
+                <div id="dialogFields"></div>
+                <div id="dialogError" class="alert alert-warning dialog-error" role="alert" hidden></div>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn btn-outline-secondary" data-action="dialog-close">Отмена</button>
+                <button type="submit" class="btn btn-primary" id="dialogSubmit">Сохранить</button>
+            </div>
+        </form>
+    </dialog>
+    <div id="notification" class="notification" role="status" aria-live="polite" hidden>
+        <span class="notification-mark" aria-hidden="true">✓</span><span id="notificationText"></span><button type="button" class="close-button" data-action="notice-close" aria-label="Закрыть уведомление">×</button>
+    </div>
+</body>
+</html>

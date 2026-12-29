@@ -1,0 +1,13 @@
+{
+  "name": "library-home-loans",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Кабинет библиотекаря: выдача и возврат книг",
+  "scripts": {
+    "start": "node server.js",
+    "check-db": "node server.js --check-db",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20.12.0" },
+  "dependencies": {}
+}
